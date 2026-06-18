@@ -74,5 +74,45 @@ that keeps growing. The reasoning and complexity numbers are in
 
 ## Screenshots
 
-Still to add before submitting (drop them in `docs/screenshots/`): desktop,
-mobile, priority section, pagination, and a filtered view.
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="images/1.png" width="100%" style="border-radius:12px" alt="Priority inbox" /><br/>
+      <sub><b>Priority Inbox — Top 10 (Placement &gt; Result &gt; Event)</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="images/2.png" width="100%" style="border-radius:12px" alt="All notifications" /><br/>
+      <sub><b>All notifications</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="images/3.png" width="100%" style="border-radius:12px" alt="Pagination and read state" /><br/>
+      <sub><b>Pagination + read / unread</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="images/4.png" width="100%" style="border-radius:12px" alt="Placement filter" /><br/>
+      <sub><b>Placement filter</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="images/5.png" width="100%" style="border-radius:12px" alt="Result filter" /><br/>
+      <sub><b>Result filter</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="images/6.png" width="100%" style="border-radius:12px" alt="Event filter" /><br/>
+      <sub><b>Event filter</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="images/MB1.png" width="100%" style="border-radius:12px" alt="Mobile priority inbox" /><br/>
+      <sub><b>Mobile — Priority Inbox</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="images/MB2.png" width="100%" style="border-radius:12px" alt="Mobile all notifications" /><br/>
+      <sub><b>Mobile — All notifications + filters</b></sub>
+    </td>
+  </tr>
+</table>
