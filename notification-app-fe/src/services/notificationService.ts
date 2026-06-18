@@ -45,6 +45,14 @@ function extractList(payload: NotificationsResponse | ApiNotification[]) {
   return payload.notifications ?? payload.data ?? [];
 }
 
+/** The API constrains limit to [MIN_LIMIT, MAX_LIMIT]. */
+export const MIN_LIMIT = 5;
+export const MAX_LIMIT = 10;
+
+function clampLimit(limit: number): number {
+  return Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, Math.trunc(limit)));
+}
+
 export interface FetchParams {
   page?: number;
   limit?: number;
@@ -59,7 +67,8 @@ export interface FetchParams {
 export async function fetchNotifications(
   params: FetchParams = {},
 ): Promise<NotificationPage> {
-  const { page = 1, limit = 10, type, signal } = params;
+  const { page = 1, type, signal } = params;
+  const limit = clampLimit(params.limit ?? MAX_LIMIT);
 
   const payload = await getJson<NotificationsResponse | ApiNotification[]>(
     "/notifications",
@@ -82,27 +91,47 @@ export async function fetchNotifications(
   const total = Array.isArray(payload)
     ? notifications.length
     : (payload.total ?? notifications.length);
+  // No total is returned by the API; a full page implies another may follow.
+  const hasNextPage = notifications.length === limit;
 
   logInfo(
     "api",
     `Notifications fetched successfully: ${notifications.length} item(s), page ${page}`,
   );
 
-  return { notifications, total, page, limit };
+  return { notifications, total, page, limit, hasNextPage };
 }
 
 /**
- * Fetch a larger window of notifications for client-side priority ranking.
- * The priority inbox needs a broad sample, not just the current page.
+ * Build a broad sample for client-side priority ranking.
+ *
+ * The API caps `limit` at 10 and returns no total, so we page through (up to
+ * `maxPages`) and aggregate, de-duplicating by id and stopping early once a
+ * short page signals the end of the feed.
  */
 export async function fetchNotificationsForRanking(
-  sampleSize = 200,
+  maxPages = 10,
   signal?: AbortSignal,
 ): Promise<Notification[]> {
-  const { notifications } = await fetchNotifications({
-    page: 1,
-    limit: sampleSize,
-    signal,
-  });
-  return notifications;
+  const byId = new Map<string, Notification>();
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const { notifications, hasNextPage } = await fetchNotifications({
+      page,
+      limit: MAX_LIMIT,
+      signal,
+    });
+
+    for (const notification of notifications) {
+      byId.set(notification.id, notification);
+    }
+
+    if (!hasNextPage) break;
+  }
+
+  logInfo(
+    "api",
+    `Priority sample aggregated: ${byId.size} unique notification(s)`,
+  );
+  return [...byId.values()];
 }

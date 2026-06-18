@@ -19,7 +19,7 @@ export interface UsePriorityNotificationsResult {
 
 export function usePriorityNotifications(
   topN = 10,
-  sampleSize = 200,
+  maxPages = 10,
 ): UsePriorityNotificationsResult {
   const [sample, setSample] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,7 +31,7 @@ export function usePriorityNotifications(
     setError(null);
     logInfo("hook", "Priority fetch start");
 
-    fetchNotificationsForRanking(sampleSize, controller.signal)
+    fetchNotificationsForRanking(maxPages, controller.signal)
       .then((items) => {
         if (controller.signal.aborted) return;
         setSample(items);
@@ -52,7 +52,7 @@ export function usePriorityNotifications(
       });
 
     return () => controller.abort();
-  }, [sampleSize]);
+  }, [maxPages]);
 
   // Ranking is pure + memoized; recomputed only when inputs change.
   const priority = useMemo(

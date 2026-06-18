@@ -31,6 +31,7 @@ export interface UseNotificationsResult {
 export function useNotifications(limit = 10): UseNotificationsResult {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [total, setTotal] = useState(0);
+  const [hasNextPage, setHasNextPage] = useState(false);
   const [page, setPageState] = useState(1);
   const [filter, setFilterState] = useState<NotificationTypeFilter>("All");
   const [loading, setLoading] = useState(true);
@@ -54,6 +55,7 @@ export function useNotifications(limit = 10): UseNotificationsResult {
         if (controller.signal.aborted) return;
         setNotifications(result.notifications);
         setTotal(result.total);
+        setHasNextPage(result.hasNextPage);
         logInfo(
           "hook",
           `Notification fetch success: ${result.notifications.length} item(s)`,
@@ -65,6 +67,7 @@ export function useNotifications(limit = 10): UseNotificationsResult {
           err instanceof ApiError ? err.message : "Failed to load notifications";
         setError(message);
         setNotifications([]);
+        setHasNextPage(false);
         logError("hook", `Notification fetch failure: ${message}`);
       })
       .finally(() => {
@@ -93,7 +96,9 @@ export function useNotifications(limit = 10): UseNotificationsResult {
     setReloadToken((token) => token + 1);
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(total / limit));
+  // The API returns no total, so derive a page count that always lets the user
+  // advance while a full page suggests more data, and caps at the last page.
+  const totalPages = hasNextPage ? page + 1 : page;
 
   return {
     notifications,

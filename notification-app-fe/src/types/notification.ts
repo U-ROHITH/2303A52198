@@ -43,4 +43,9 @@ export interface NotificationPage {
   total: number;
   page: number;
   limit: number;
+  /**
+   * The API returns no total count, so we infer "more pages exist" from a full
+   * page: a page that returns exactly `limit` items likely has a successor.
+   */
+  hasNextPage: boolean;
 }
