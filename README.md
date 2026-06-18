@@ -42,6 +42,15 @@ notification-app-fe/src/
   utils/        priority scoring, the min-heap, date helpers
 ```
 
+## Architecture
+
+Layered flow from the UI down to the evaluation API, with the logging
+middleware as a cross-cutting concern called from every layer.
+
+<p align="center">
+  <img src="images/campus_notifications_frontend_architecture.png" width="70%" alt="Frontend architecture diagram" />
+</p>
+
 ## Logging
 
 `Log(stack, level, packageName, message)` posts a structured record to the
